@@ -69,12 +69,12 @@ class Book
     }
 
     //Getter et setter de l'identifiant de l'utilisateur :
-    public function getUserId(): string
+    public function getUserId(): int
     {
         return $this->userId;
     }
 
-    public function setUserId(string $userId): void
+    public function setUserId(int $userId): void
     {
         $this->userId = $userId;
     }

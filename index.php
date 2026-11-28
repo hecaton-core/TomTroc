@@ -53,6 +53,16 @@ switch ($action) {
         $controller->logout();
         break;
 
+    case 'profile':
+        $controller = new UserController();
+        $controller->profile();
+        break;
+
+    case 'deleteBook':
+        $controller = new BookController();
+        $controller->deleteBook();
+        break;
+
     default:
         echo "Erreur 404 : page introuvable";
         break;

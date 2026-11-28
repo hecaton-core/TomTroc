@@ -9,6 +9,7 @@ class User
     private string $email;
     private string $password;
     private ?string $profilePicture = null;
+    private ?string $createdAt = null;
 
     //Getter et setter du pseudo :
     public function getPseudo(): string
@@ -43,7 +44,7 @@ class User
         $this->password = $password;
     }
 
-        //Getter et setter pour la photo de profil :
+    //Getter et setter pour la photo de profil :
     public function getProfilePicture(): ?string
     {
         return $this->profilePicture;
@@ -52,5 +53,16 @@ class User
     public function setProfilePicture(?string $profilePicture): void
     {
         $this->profilePicture = $profilePicture;
+    }
+
+    //Getter et setter pour la date de création du compte utilisateur :
+    public function getCreatedAt(): ?string
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(?string $createdAt): void
+    {
+        $this->createdAt = $createdAt;
     }
 }

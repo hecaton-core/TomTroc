@@ -25,3 +25,4 @@ Application web de mise en relation entre particuliers pour l'échange de livres
 - Page Catalogue + barre de recherche implémentés et fonctionnels
 - Page de détail d'un livre (graphiquement adaptée, voir journal de développement)
 - Pages d'inscription et connexion, sessions utilisateurs et ajouts des utilisateurs dans la BDD
+- Page de profil côté utilisateur, bibliothèque personnelle dynamique

@@ -33,7 +33,7 @@ Class BookRepository
         $book->setImage($row['image']);
         $book->setDescription($row['description']);
         $book->setStatus($row['status']);
-        $book->setUserId($row['user_id']);
+        $book->setUserId((int) $row['user_id']);
         $book->setPseudo($row['pseudo']);
 
         return $book;
@@ -66,7 +66,6 @@ Class BookRepository
         $sql = "SELECT books.*, users.pseudo FROM books INNER JOIN users ON books.user_id = users.id WHERE books.id = :id";
         $statement = $this->pdo->prepare($sql);
         $statement->execute(['id' => $id]);
-
         $row = $statement->fetch();
 
         if (!$row) {
@@ -91,5 +90,36 @@ Class BookRepository
         }
 
         return $books;
+    }
+
+    // Récupération des livres appartenant à un utilisateur spécifique
+    public function findByUserId(int $userId): array
+    {
+        $sql = "SELECT books.*, users.pseudo FROM books INNER JOIN users ON books.user_id = users.id 
+        WHERE books.user_id = :user_id ORDER BY books.created_at DESC";
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute(['user_id' => $userId]);
+        $rows =$statement->fetchAll();
+
+        $books = [];
+
+        foreach ($rows as $row) {
+            $books[] = $this->hydrateBook($row);
+        }
+
+        return $books;
+    }
+
+    // Suppression d'un livre appartenant à l'utilisateur connecté (gestion de bibliothèque perso.)
+    public function delete(int $bookId, int $userId): bool
+    {
+        $sql = "DELETE FROM books WHERE id = :bookId AND user_id = :userId";
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute([
+            'bookId' => $bookId,
+            'userId' => $userId
+            ]);
+        
+        return $statement->rowCount() === 1;
     }
 };

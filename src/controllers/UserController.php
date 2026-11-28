@@ -3,17 +3,13 @@
 // Classe dédiée à la gestion des utilisateurs
 class UserController
 {
-    use CsrfProtectionTrait;
+    use CsrfTrait;
 
     // Affichage de la page d'inscription
     public function showRegister(): void
     {
         // Génération du jeton CSRF si inexistant
-        // (CSRF : protection contre les soumissions de formulaires frauduleuses
-        // provenant de sites tiers)
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
+        $this->generateCsrfToken();
 
         // Initialisation des variables du formulaire d'inscription
         $errors = [];
@@ -115,9 +111,7 @@ class UserController
     public function showLogin(): void
     {
         // Génération du jeton CSRF si inexistant
-        if (empty($_SESSION['csrf_token'])) {
-            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-        }
+        $this->generateCsrfToken();
 
         // Initialisation des variables du formulaire de connexion
         $errors = [];
@@ -169,7 +163,7 @@ class UserController
         $_SESSION['user_id'] = $user->getId();
 
         // Renouvellement du jeton CSRF
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        $this->renewCsrfToken();
 
         // Redirection après connexion réussie
         header('Location: index.php?action=home');
@@ -189,10 +183,42 @@ class UserController
         session_regenerate_id(true);
 
         // Renouvellement du jeton CSRF
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        $this->renewCsrfToken();
 
         // Redirection vers l'accueil
         header('Location: index.php?action=home');
         exit;
+    }
+
+    // Affichage du profil (privé) de l'utilisateur connecté
+    public function profile(): void
+    {
+        // vérification de la connexion
+        if (empty($_SESSION['user_id'])) {
+            header('Location: index.php?action=login');
+            exit;
+        }
+
+        // Récupération de l'utilisateur connecté
+        $userId = (int) $_SESSION['user_id'];
+        $userRepository = new UserRepository();
+        $user = $userRepository->findById($userId);
+
+        // Si l'utilisateur n'existe plus en BDD
+        if ($user === null) {
+            unset($_SESSION['user_id']);
+            header('Location: index.php?action=login');
+            exit;
+        }
+
+        // Récupération des livres de l'utilisateur pour affichage de sa bibliothèque personnelle
+        $bookRepository = new BookRepository();
+        $books = $bookRepository->findByUserId($userId);
+
+        // Génération du jeton CSRF si inexistant
+        $this->generateCsrfToken();
+
+        // Affichage de la vue
+        require __DIR__ . '/../../views/profile.php';
     }
 }

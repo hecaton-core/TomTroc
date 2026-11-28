@@ -32,6 +32,7 @@ Class UserRepository
         $user->setEmail($row['email']);
         $user->setPassword($row['password']);
         $user->setProfilePicture($row['profile_picture']);
+        $user->setCreatedAt($row['created_at']);
 
         return $user;
     }
