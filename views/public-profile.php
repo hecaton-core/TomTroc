@@ -56,7 +56,7 @@
                                 </td>
                                 <td><?= htmlspecialchars($book->getTitle()) ?></td>
                                 <td><?= htmlspecialchars($book->getAuthor()) ?></td>
-                                <td><?= htmlspecialchars($book->getDescription()) ?></td>
+                                <td><?= htmlspecialchars( mb_strimwidth($book->getDescription(), 0, 85, '…', 'UTF-8'), ENT_QUOTES,'UTF-8') ?></td>
                             </tr>
                         <?php endforeach; ?>
                     </tbody>

@@ -1225,6 +1225,37 @@ body:has(.catalog) main {
 
 /* #endregion */
 
+/* #region PAGE ERREUR 404 */
+
+.error-page {
+    min-height: 89vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 40px 20px;
+    text-align: center;
+    background-color: #f6f6f6;
+}
+
+.error-page h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+}
+
+.error-page p {
+    font-family: 'Inter', sans-serif;
+    max-width: 500px;
+}
+
+.error-home-link {
+    color: #006d5b;
+    text-decoration: underline;
+}
+
+/* #endregion *//
+
 /* #region COMPOSANTS */
 
 /* Relatif aux "book cards" */

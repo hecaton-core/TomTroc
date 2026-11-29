@@ -78,6 +78,7 @@ switch ($action) {
         break;
 
     default:
-        echo "Erreur 404 : page introuvable";
+        http_response_code(404);
+        require __DIR__ . '/views/404.php';
         break;
 }
