@@ -58,6 +58,20 @@ switch ($action) {
         $controller->profile();
         break;
 
+    case 'updateProfile':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Méthode non-autorisée.');
+        }
+        $controller = new UserController();
+        $controller->updateProfile();
+        break;
+
+    case 'publicProfile':
+        $controller = new UserController();
+        $controller->publicProfile();
+        break;
+
     case 'deleteBook':
         $controller = new BookController();
         $controller->deleteBook();

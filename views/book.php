@@ -32,7 +32,7 @@
 
         <?php if ($owner !== null): ?>
         <h2 class="book-detail-owner-title">Propriétaire</h2>
-        <a class="owner-badge" href="index.php?action=profile&id=<?= $owner->getId() ?>">
+        <a class="owner-badge" href="index.php?action=publicProfile&id=<?= $owner->getId() ?>">
             <div class="owner-avatar">
                 <img src="assets/images/<?= htmlspecialchars($owner->getProfilePicture() ?: 'default_avatar.png') ?>"
                 alt="Photo de profil">

@@ -112,7 +112,11 @@ main {
     background: none;
     border: none;
     padding: 0;
-    font: inherit;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: 0.02em;
     color: inherit;
     cursor: pointer;
 }
@@ -827,7 +831,7 @@ body:has(.catalog) main {
 
 /* #endregion */
 
-/* #region PROFIL */
+/* #region PROFIL - Privé */
 
 /* Général */
 
@@ -1054,12 +1058,16 @@ body:has(.catalog) main {
 
 /* Partie bibliotheque */
 
-.profile-library {
+.profile-library,
+.public-profile-library {
     background-color: #ffffff;
     padding: 0;
-    margin-top: 30px;
     border-radius: 20px;
     overflow: hidden;
+}
+
+.profile-library {
+    margin-top: 30px;
 }
 
 .library-table {
@@ -1163,6 +1171,59 @@ body:has(.catalog) main {
 }
 
 /* #endregion*/
+
+/* #region PROFIL - Public */
+
+.profile-page:has(.public-profile-container) {
+    min-height: calc(100vh - 140px);
+}
+
+.public-profile-container {
+    display: grid;
+    grid-template-columns: minmax(0, 341fr) minmax(0, 771fr);
+    gap: 30px;
+    min-height: 0;
+    max-width: 1142px;
+    margin: 0 auto;
+    align-items: start;
+    margin-top: 60px;
+}
+
+.public-profile-container > section {
+    min-width: 0;
+}
+
+.public-profile-container .profile-cards {
+    display: block;
+    margin-top: 0;
+    min-width: 0;
+}
+
+.public-profile-library {
+    margin-top: 0;
+    min-width: 0;
+}
+
+.public-profile-message {
+    display: inline-block;
+    margin-top: 24px;
+    padding: 18px 32px;
+    border: 1px solid #00AC66;
+    border-radius: 10px;
+    color: #00ac66;
+    background-color: #F5F3EF;
+    text-decoration: none;
+    font-weight: 600;
+    text-align: center;
+    transition: background-color 0.5s ease;
+}
+
+.public-profile-message:hover {
+    background-color: #006d41;
+    color: #F5F3EF;
+}
+
+/* #endregion */
 
 /* #region COMPOSANTS */
 

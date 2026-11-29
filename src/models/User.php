@@ -65,4 +65,22 @@ class User
     {
         $this->createdAt = $createdAt;
     }
+
+    Public function getMembershipDuration(): string
+    {
+        $registrationDate = new DateTime($this->createdAt);
+        $today = new DateTime();
+
+        $duration = $registrationDate->diff($today);
+
+        if ($duration->y > 0) {
+            return $duration->y . ' an' . ($duration->y > 1 ? 's' : '');
+        }
+
+        if ($duration->m > 0) {
+            return $duration->m . ' mois';
+        }
+
+        return 'moins d\'un mois';
+    }
 }

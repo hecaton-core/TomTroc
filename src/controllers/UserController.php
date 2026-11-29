@@ -221,4 +221,128 @@ class UserController
         // Affichage de la vue
         require __DIR__ . '/../../views/profile.php';
     }
+
+    // Traitement du formulaire de modification d'infos personnelles
+    public function updateProfile(): void
+    {
+        // Vérification de la connexion
+        if (empty($_SESSION['user_id'])) {
+            header('Location: index.php?action=login');
+            exit;
+        }
+
+        // récupération de l'identifiant de l'utilisateur connecté
+        $userId = (int) $_SESSION['user_id'];
+
+        // Vérification du jeton CSRF
+        $this->verifyCsrfToken();
+
+        // Récupération des données du formulaire
+        $email = $_POST['email'] ?? '';
+        $pseudo = $_POST['pseudo'] ?? '';
+        $password = $_POST['password'] ?? '';
+        $passwordConfirmation = $_POST['password_confirmation'] ?? '';
+
+        // Vérification des types de données
+        if (!is_string($email)
+            || !is_string($pseudo)
+            || !is_string($password)
+            || !is_string($passwordConfirmation)) {
+                http_response_code(400);
+                exit('Données invalides.');
+            }
+
+        // Suppression des espaces inutiles
+        $email = trim($email);
+        $pseudo = trim($pseudo);
+
+        // Vérification des champs obligatoires et de l'email
+        // (password pas concerné, car si laissé vide = conservation du MDT actuel)
+        if ($email === '' 
+        || $pseudo === '' 
+        || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            http_response_code(400);
+            exit('Email ou pseudo invalide.');
+        }
+
+        // Vérification de l'unicité de l'email et du pseudo
+        $userRepository = new UserRepository();
+
+        $existingEmail = $userRepository->findByEmail($email);
+        $existingPseudo = $userRepository->findByPseudo($pseudo);
+
+        // Si email déjà utilisé par un autre utilisateur :
+        if ($existingEmail !== null && $existingEmail->getId() !== $userId) {
+            http_response_code(409);
+            exit('Cette adresse e-mail est déjà utilisée.');
+        }
+
+        // Si pseudo déjà utilisé par un autre utilisateur :
+        if ($existingPseudo !== null && $existingPseudo->getId() !== $userId) {
+            http_response_code(409);
+            exit('Ce pseudo est déjà utilisé.');
+        }
+
+        // Récupération de l'utilisateur actuel
+        $user = $userRepository->findById($userId);
+        if ($user === null) {
+            http_response_code(404);
+            exit('Utilisateur introuvable.');
+        }
+
+        // Vérification de la confirmation du nouveau mot de passe
+        if ($password !== '' && !hash_equals($password, $passwordConfirmation)) {
+            http_response_code(400);
+            exit('Les mots de passe ne correspondent pas.');
+        }
+
+        // Modification des informations
+        $user->setEmail($email);
+        $user->setPseudo($pseudo);
+
+        // Modification facultative du mot de passe
+        if ($password !== '') {
+            $user->setPassword(password_hash($password, PASSWORD_DEFAULT));
+        }
+
+        // Enregistrement des modifications
+        if (!$userRepository->update($user)) {
+            http_response_code(500);
+            exit('Erreur lors de la mise à jour du profil.');
+        }
+
+        // Redirection vers le profil après modification réussie
+        header('Location: index.php?action=profile');
+        exit;
+    }
+
+    // Affichage du profil (public) d'un utilisateur
+    public function publicProfile(): void
+    {
+        //Récupération de l'Id utilisateur via $_GET valide
+        $userId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if ($userId === false
+        || $userId === null
+        || $userId <= 0) {
+            http_response_code(404);
+            exit('Identifiant utilisateur invalide.');
+        }
+
+        // Recherche de l'utilisateur correspondant
+        $userRepository = new UserRepository();
+        $user = $userRepository->findById($userId);
+
+        // Si l'utilisateur n'existe pas
+        if ($user === null) {
+            http_response_code(404);
+            exit('Utilisateur introuvable');
+        }
+
+        // Récupération de la bibliothèque personnelle de l'utilisateur
+        $bookRepository = new BookRepository();
+        $books = $bookRepository->findByUserId($userId);
+
+        // Affichage de la vue
+        require __DIR__ . '/../../views/public-profile.php';
+    }
 }

@@ -98,4 +98,22 @@ Class UserRepository
 
         return (int) $this->pdo->lastInsertId();
     }
+
+    // Mise à jour des informations d'un utilisateur en BDD (utile pour gestion du profil)
+    public function update(User $user): bool
+    {
+        $sql = "UPDATE users SET 
+            email = :email,
+            pseudo = :pseudo,
+            password = :password
+            WHERE id = :id";
+        $statement = $this->pdo->prepare($sql);
+
+        return $statement->execute([
+            'email' => $user->getEmail(),
+            'pseudo' => $user->getPseudo(),
+            'password' => $user->getPassword(),
+            'id' => $user->getId()
+        ]);
+    }
 }
