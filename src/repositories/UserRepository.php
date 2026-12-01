@@ -116,4 +116,16 @@ Class UserRepository
             'id' => $user->getId()
         ]);
     }
+
+    // Mise à jour de la photo de profil d'un utilisateur en BDD
+    public function updateAvatar(int $userId, string $fileName): bool
+    {
+        $sql = "UPDATE users SET profile_picture = :profile_picture WHERE id = :id";
+        $statement = $this->pdo->prepare($sql);
+
+        return $statement->execute([
+            'profile_picture' => $fileName,
+            'id' => $userId
+        ]);
+    }
 }

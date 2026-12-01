@@ -3,7 +3,7 @@
 // Classe dédiée à la gestion des livres
 class BookController
 {
-    use CsrfTrait;
+    use AuthTrait, CsrfTrait;
 
     // Méthode pour l'affichage de la page "Nos livres à l'échange" (action=catalog)
     public function catalog(): void
@@ -46,11 +46,8 @@ class BookController
     // Méthode pour l'affichage du formulaire d'ajout de livre dans la bibliothèque personnelle
     public function addBook(): void
     {
-        // Vérification de la connexion de l'utilisateur
-        if (empty($_SESSION['user_id'])) {
-            header('Location: index.php?action=login');
-            exit;
-        }
+        // Vérification de la connexion de l'utilisateur et récupération de son identifiant
+        $userId = $this->requireLogin();
 
         // Génération du token CSRF pour le formuulaire
         $this->generateCsrfToken();
@@ -62,11 +59,8 @@ class BookController
     // Méthode pour le traitement du formulaire d'ajout de livre dans la bibliothèque personnelle
     public function storeBook(): void
     {
-        // Vérification de l'utilisateur connecté
-        if (empty($_SESSION['user_id'])) {
-            header('Location: index.php?action=login');
-            exit;
-        }
+        // Vérification de la connexion de l'utilisateur et récupération de son identifiant
+        $userId = $this->requireLogin();
 
         // Vérification du token CSRF
         $this->verifyCsrfToken();
@@ -103,67 +97,12 @@ class BookController
             }
 
         // Traitement de l'image envoyée
-        if (!isset($_FILES['image'])
-            || !is_array($_FILES['image'])
-            || is_array($_FILES['image']['error'] ?? null)
-            || $_FILES['image']['error'] !== UPLOAD_ERR_OK) {
-                http_response_code(400);
-                exit('Veuillez sélectionner une image valide.');
-            }
-        
-        // Vérification du type réel du fichier
-        $finfo = new finfo(FILEINFO_MIME_TYPE);
-        $mimeType = $finfo->file($_FILES['image']['tmp_name']);
-        $allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ];
-
-        if (!in_array($mimeType, $allowedTypes, true)) {
+        try {
+            $imageUploader = new ImageUploader();
+            $fileName = $imageUploader->upload($_FILES['image'] ?? [], 'books');
+        } catch (RuntimeException | InvalidArgumentException $e) {
             http_response_code(400);
-            exit('Format d\'image non-autorisé.');
-        }
-
-        // Vérification de la taille maximale autorisée (5Mo)
-        $maxSize = 5 * 1024 * 1024;
-
-        if ($_FILES['image']['size'] > $maxSize) {
-            http_response_code(400);
-            exit('L\'image ne doit pas dépasser 5 Mo.');
-        }
-
-        // Vérification de la structure de l'image
-        if (getimagesize($_FILES['image']['tmp_name']) === false) {
-            http_response_code(400);
-            exit('Le fichier envoyé n\'est pas une image valide');
-        }
-
-        // Génération d'un nom de fichier unique
-        $extensions = [
-            'image/jpeg' => 'jpg',
-            'image/png' => 'png',
-            'image/webp' => 'webp'
-        ];
-
-        $extension = $extensions[$mimeType];
-        $fileName = bin2hex(random_bytes(16)) . '.' . $extension;
-
-        // Définition du dossier de destination
-        $uploadDir = __DIR__ . '/../../uploads/books/';
-
-        // Création du dossier s'il n'existe pas
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
-            http_response_code(500);
-            exit('Impossible de créer le dossier de destination.');
-        }
-
-        // Déplacement du fichier vers sa destination
-        $destination = $uploadDir . $fileName;
-
-        if (!move_uploaded_file($_FILES['image']['tmp_name'], $destination)) {
-            http_response_code(500);
-            exit('Impossible d\'enregistrer l\'image.');
+            exit($e->getMessage());
         }
 
         // Création de l'objet Book
@@ -183,8 +122,9 @@ class BookController
             $bookRepository->add($book);
         } catch (Throwable $e) {
             // Nettoyage de l'image si l'enregistrement échoue
-            if (is_file($destination)) {
-                unlink($destination);
+            try {$imageUploader->delete($fileName, 'books');
+            } catch (Throwable $cleanupError) {
+                error_log($cleanupError);
             }
             error_log($e);
             http_response_code(500);
@@ -199,11 +139,8 @@ class BookController
     // Méthode pour la suppression d'un livre dans la bibliothèque personnelle
     public function deleteBook(): void
     {
-        // Vérification de la connexion
-        if (empty($_SESSION['user_id'])) {
-            header('Location: index.php?action=login');
-            exit;
-        }
+        // Vérification de la connexion de l'utilisateur et récupération de son identifiant
+        $userId = $this->requireLogin();
 
         // Vérification de la méthode HTTP
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -215,7 +152,6 @@ class BookController
         $this->verifyCsrfToken();
 
         // Récupération des identifiants
-        $userId = (int) $_SESSION['user_id'];
         $bookId = filter_input(INPUT_POST, 'book_id', FILTER_VALIDATE_INT);
 
         // Vérification de l'identifiant du livre
@@ -234,4 +170,4 @@ class BookController
         header('Location: index.php?action=profile');
         exit;
     }
-};
+}

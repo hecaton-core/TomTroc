@@ -904,6 +904,34 @@ body:has(.catalog) main {
     text-decoration: underline;
 }
 
+.avatar-form input[type="file"] {
+    display: none;
+}
+
+.avatar-actions {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.avatar-actions .profile-edit-photo {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #777;
+    font: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 0;
+}
+
+.avatar-actions .profile-edit-photo:hover {
+    color: #008060;
+}
+
 .profile-separator {
     width: 242px;
     max-width: 100%;

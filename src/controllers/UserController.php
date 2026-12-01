@@ -3,7 +3,7 @@
 // Classe dédiée à la gestion des utilisateurs
 class UserController
 {
-    use CsrfTrait;
+    use AuthTrait, CsrfTrait;
 
     // Affichage de la page d'inscription
     public function showRegister(): void
@@ -193,14 +193,10 @@ class UserController
     // Affichage du profil (privé) de l'utilisateur connecté
     public function profile(): void
     {
-        // vérification de la connexion
-        if (empty($_SESSION['user_id'])) {
-            header('Location: index.php?action=login');
-            exit;
-        }
+        // Vérification de la connexion de l'utilisateur et récupération de son identifiant
+        $userId = $this->requireLogin();
 
         // Récupération de l'utilisateur connecté
-        $userId = (int) $_SESSION['user_id'];
         $userRepository = new UserRepository();
         $user = $userRepository->findById($userId);
 
@@ -225,14 +221,8 @@ class UserController
     // Traitement du formulaire de modification d'infos personnelles
     public function updateProfile(): void
     {
-        // Vérification de la connexion
-        if (empty($_SESSION['user_id'])) {
-            header('Location: index.php?action=login');
-            exit;
-        }
-
-        // récupération de l'identifiant de l'utilisateur connecté
-        $userId = (int) $_SESSION['user_id'];
+        // Vérification de la connexion de l'utilisateur et récupération de son identifiant
+        $userId = $this->requireLogin();
 
         // Vérification du jeton CSRF
         $this->verifyCsrfToken();
@@ -312,6 +302,70 @@ class UserController
         }
 
         // Redirection vers le profil après modification réussie
+        header('Location: index.php?action=profile');
+        exit;
+    }
+
+    // Traitement du changement d'avatar
+    public function updateAvatar(): void
+    {
+        // Vérification de l'utilisateur connecté
+        $userId = $this->requireLogin();
+
+        // Vérification du jeton CSRF
+        $this->verifyCsrfToken();
+
+        // Récupération de l'ancien avatar
+        $userRepository = new UserRepository();
+        $user = $userRepository->findById($userId);
+
+        if ($user === null) {
+            http_response_code(404);
+            exit('Utilisateur introuvable.');
+        }
+
+        $oldAvatar = $user->getProfilePicture();
+
+        // Enregistrement du nouvel avatar
+        $imageUploader = new ImageUploader();
+        try {
+            $fileName = $imageUploader->upload($_FILES['avatar'] ?? [], 'avatars');
+        } catch (InvalidArgumentException $e) {
+            http_response_code(400);
+            exit($e->getMessage());
+        } catch (RuntimeException $e) {
+            http_response_code(400);
+            exit($e->getMessage());
+        }
+
+        try {
+            $updated = $userRepository->updateAvatar($userId, $fileName);
+            if (!$updated) {
+                throw new RuntimeException('Echec de la mise à jour de l\'avatar.');
+            }
+        } catch (Throwable $e) {
+            // Si la BDD échoue, on supprime la nouvelle image
+            try {
+                $imageUploader->delete($fileName, 'avatars');
+            } catch (Throwable $cleanupError) {
+                error_log($cleanupError);
+            }
+
+            error_log($e);
+            http_response_code(500);
+            exit('Impossible de mettre à jour votre avatar.');
+        }
+
+        // Suppression de l'ancien avatar (après mise à jour réussie)
+        if (!empty($oldAvatar) && $oldAvatar !== $fileName) {
+            try {
+            $imageUploader->delete($oldAvatar, 'avatars');
+            } catch (Throwable $e) {
+                error_log($e);
+            }
+        }
+
+        // Retour au profil
         header('Location: index.php?action=profile');
         exit;
     }

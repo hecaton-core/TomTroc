@@ -67,6 +67,15 @@ switch ($action) {
         $controller->updateProfile();
         break;
 
+    case 'updateAvatar':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Méthode non-autorisée.');
+        }
+        $controller = new UserController();
+        $controller->updateAvatar();
+        break;
+
     case 'publicProfile':
         $controller = new UserController();
         $controller->publicProfile();

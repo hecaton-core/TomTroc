@@ -15,7 +15,26 @@
                 <div class="profile-avatar">
                     <img src="<?= htmlspecialchars($avatarPath, ENT_QUOTES, 'UTF-8') ?>"
                         alt="Photo de profil de <?= htmlspecialchars($user->getPseudo(), ENT_QUOTES, 'UTF-8') ?>">
-                            <a href="#" class="profile-edit-photo">modifier</a>
+                            <form
+                                action="index.php?action=updateAvatar"
+                                method="POST"
+                                enctype="multipart/form-data"
+                                class="avatar-form">
+                                <input
+                                    type="hidden"
+                                    name="csrf_token"
+                                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                                <div class="avatar-actions">
+                                    <label for="avatar-input" class="profile-edit-photo">modifier</label>
+                                    <button type="submit" class="profile-edit-photo">enregistrer</button>
+                                </div>
+                                <input
+                                type="file"
+                                id="avatar-input"
+                                name="avatar"
+                                accept="image/jpeg,image/png,image/webp"
+                                required>    
+                            </form>
                 </div>
                 <hr class="profile-separator">
                 <div class="profile-identity">
@@ -141,5 +160,5 @@
         </section>
     </div>
 </main>
-
+<script src="assets/js/avatar-preview.js" defer></script>
 <?php require __DIR__ . '/partials/footer.php'; ?>

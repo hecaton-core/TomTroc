@@ -9,6 +9,7 @@ spl_autoload_register(function ($className)
         'src/controllers',
         'src/repositories',
         'src/traits',
+        'src/utils',
         'config'
     ];
 
