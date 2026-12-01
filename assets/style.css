@@ -1170,6 +1170,14 @@ body:has(.catalog) main {
     padding-right: 65px;
 }
 
+.add-book-link {
+    display: block;
+    margin-top: 6px;
+    color: #777;
+    font-size: 14px;
+    text-decoration: underline;
+}
+
 /* #endregion*/
 
 /* #region PROFIL - Public */
@@ -1225,6 +1233,170 @@ body:has(.catalog) main {
 
 /* #endregion */
 
+/* #region FORMULAIRE AJOUT/EDITION LIVRE */
+
+.book-form-page {
+    margin: 0 auto;
+    padding: 40px 30px 80px;
+    background-color: #FAF9F7;
+}
+
+.book-form-page h1 {
+    font-family: "Playfair Display", serif;
+    font-size: 26px;
+    font-weight: 400;
+    line-height: 1;
+    color: #000000;
+     max-width: 1141px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.book-form-back {
+    display: block;
+    width: 100%;
+    max-width: 1141px;
+    margin: 0 auto;
+    color: #A6A6A6;
+    text-decoration: none;
+}
+
+.book-form {
+    display: grid;
+    grid-template-columns: 1.10fr 0.90fr;
+    gap: 80px;
+
+    width: 100%;
+    max-width: 1141px;
+    min-height: 925px;
+    margin: 37px auto 0;
+    padding: 40px;
+
+    background-color: #ffffff;
+    border-radius: 20px;
+    box-sizing: border-box;
+}
+
+.book-form-cover {
+    width: 100%;
+    max-width: 488px;
+    min-width: 0;
+    padding-top: 20px;
+}
+
+.book-form-cover > label {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: #A6A6A6;
+}
+
+.book-form-preview {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+/* relatif au lien de modification d'image */
+
+/* masquer visuellement le sélecteur natif */
+.book-form-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    overflow: hidden;
+}
+
+/* Transformer le label en lien */
+.book-form-file-link {
+    display: block;
+    width: fit-content;
+    margin: 16px 0 0 auto;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #292929;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* pour l'accessibilité : indiquer le focus clavier */
+.book-form-file-input:focus-visible + .book-form-file-link {
+    outline: 2px solid #00AC66;
+    outline-offset: 4px;
+}
+
+/* Colonne droite : informations du livre */
+.book-form-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+    max-width: 435px;
+    padding-top: 14px;
+}
+
+/* Libellés des champs */
+.book-form-fields label {
+    display: block;
+    margin-bottom: 10px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    color: #A6A6A6;
+}
+
+/* Champs de saisie */
+.book-form-fields input,
+.book-form-fields textarea,
+.book-form-fields select {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 6px;
+    background-color: #EDF2F6;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    color: #292929;
+    box-sizing: border-box;
+}
+
+/* Commentaire */
+.book-form-fields textarea {
+    min-height: 383px;
+    resize: vertical;
+}
+
+/* Bouton de validation */
+.book-form-fields button[type="submit"] {
+    width: 322px;
+    max-width: 100%;
+    height: 63px;
+    padding: 0;
+
+    border: none;
+    border-radius: 10px;
+    background-color: #00AC66;
+    color: white;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.5s ease;
+}
+
+.book-form-fields button:hover {
+    background-color: #006d41;
+    color: #F5F3EF;
+}
+
+/* #endregion */
+
 /* #region PAGE ERREUR 404 */
 
 .error-page {
@@ -1254,7 +1426,7 @@ body:has(.catalog) main {
     text-decoration: underline;
 }
 
-/* #endregion *//
+/* #endregion */
 
 /* #region COMPOSANTS */
 

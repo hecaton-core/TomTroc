@@ -28,3 +28,4 @@ Application web de mise en relation entre particuliers pour l'échange de livres
 - Page de profil côté utilisateur, bibliothèque personnelle dynamique, formulaire de modif. d'infos personnelles
 - Page de profil côté visiteur
 - Page d'erreur 404 adaptée à la charte graphique du site
+- Formulaire d'ajout de livre avec prise en charge upload d'image - modification d'entrée à venir

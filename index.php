@@ -72,6 +72,20 @@ switch ($action) {
         $controller->publicProfile();
         break;
 
+    case 'addBook':
+        $controller = new BookController();
+        $controller->addBook();
+        break;
+
+    case 'storeBook':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Méthode non-autorisée.');
+        }
+        $controller = new BookController();
+        $controller->storeBook();
+        break;
+
     case 'deleteBook':
         $controller = new BookController();
         $controller->deleteBook();

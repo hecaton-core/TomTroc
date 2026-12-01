@@ -12,7 +12,7 @@
 
     <div class="book-detail-image">
         <img
-            src="assets/images/<?= htmlspecialchars($book->getImage()) ?>"
+            src="<?= htmlspecialchars($book->getImagePath()) ?>"
             alt="Photo du livre <?= htmlspecialchars($book->getTitle()) ?>"
         >
     </div>

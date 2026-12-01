@@ -29,6 +29,7 @@
                             <img src="assets/images/profile_bookcount.svg" alt="" aria-hidden="true">
                             <span><?= count($books)?> livres</span>
                         </p>
+                        <a href="index.php?action=addBook" class="add-book-link">ajouter un livre</a>
                     </div>
                 </div>
             </div>
@@ -110,7 +111,8 @@
                         <?php foreach ($books as $book): ?>
                             <tr>
                                 <td>
-                                    <img class="library-book-cover" src="assets/images/<?= htmlspecialchars($book->getImage()) ?>" alt="Couverture du livre" width="70">
+                                    <img class="library-book-cover" src="<?= htmlspecialchars($book->getImagePath(), ENT_QUOTES, 'UTF-8') ?>"
+                                     alt="Couverture du livre" width="70">
                                 </td>
                                 <td><?= htmlspecialchars($book->getTitle()) ?></td>
                                 <td><?= htmlspecialchars($book->getAuthor()) ?></td>

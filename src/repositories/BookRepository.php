@@ -35,6 +35,7 @@ Class BookRepository
         $book->setStatus($row['status']);
         $book->setUserId((int) $row['user_id']);
         $book->setPseudo($row['pseudo']);
+        $book->setCreatedAt($row['created_at'] ?? null);
 
         return $book;
     }
@@ -121,5 +122,24 @@ Class BookRepository
             ]);
         
         return $statement->rowCount() === 1;
+    }
+
+    // Ajout d'un nouveau livre dans la bibliothèque d'un utilisateur
+    public function add(Book $book): int
+    {
+        $sql = "INSERT INTO books (title, author, image, description, status, user_id) 
+        VALUES (:title, :author, :image, :description, :status, :user_id)";
+
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute([
+            'title' => $book->getTitle(),
+            'author' => $book->getAuthor(),
+            'image' => $book->getImage(),
+            'description' => $book->getDescription(),
+            'status' => $book->getStatus(),
+            'user_id' => $book->getUserId()
+        ]);
+
+        return (int) $this->pdo->lastInsertId();
     }
 };

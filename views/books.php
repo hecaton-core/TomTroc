@@ -28,7 +28,7 @@ require __DIR__ . '/partials/header.php'; ?>
         <article class="book-card">
             <a href="index.php?action=book&id=<?= $book->getId(); ?>" class="book-card-link">
                 <div class="book-cover">
-                    <img class="book-image" src="assets/images/<?= htmlspecialchars($book->getImage()); ?>
+                    <img class="book-image" src="<?= htmlspecialchars($book->getImagePath()); ?>
                     " alt="Photo du livre <?=htmlspecialchars ($book->getTitle());?>"><?php if ($book->getStatus() === 'indisponible') { ?>
                     <img class="status-badge" src="assets/images/book_status_unavailable.svg" alt="non dispo."><?php } ?>
                 </div>

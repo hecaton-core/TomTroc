@@ -12,6 +12,7 @@ class Book
     private string $status;
     private int $userId;
     private string $pseudo;
+    private ?DateTime $createdAt = null;
 
     //Getter et setter du titre :
     public function getTitle(): string
@@ -44,6 +45,16 @@ class Book
     public function setImage(string $image): void
     {
         $this->image = $image;
+    }
+
+    // Retourne le chemin complet de la couverture d'un livre
+    public function getImagePath(): string
+    {
+        if (str_starts_with($this->image, 'book_')) {
+            return 'assets/images/' . $this->image;
+        }
+
+        return 'uploads/books/' . $this->image;
     }
 
     //Getter et setter de la description :
@@ -88,5 +99,16 @@ class Book
     public function setPseudo(string $pseudo): void
     {
         $this->pseudo = $pseudo;
+    }
+
+    //Getter et setter de la date d'ajout du livre :
+    public function getCreatedAt(): ?DateTime
+    {
+        return $this->createdAt;
+    }
+
+    public function setCreatedAt(?string $createdAt): void
+    {
+        $this->createdAt = $createdAt !== null ? new DateTime($createdAt) : null;
     }
 }
