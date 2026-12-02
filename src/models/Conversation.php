@@ -31,4 +31,18 @@ class Conversation
     {
         $this->user2Id = $user2Id;
     }
+
+    // Méthode retournant l'ID de l'interlocuteur de l'utilisateur connecté
+    public function getOtherUserId(int $currentUserId): int
+    {
+        if ($currentUserId === $this->user1Id) {
+            return $this->user2Id;
+        }
+
+        if ($currentUserId === $this->user2Id) {
+            return $this->user1Id;
+        }
+
+        throw new InvalidArgumentException('Cet utilisateur ne participe pas à la conversation');
+    }
 }
