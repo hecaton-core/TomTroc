@@ -111,19 +111,6 @@ Class BookRepository
         return $books;
     }
 
-    // Suppression d'un livre appartenant à l'utilisateur connecté (gestion de bibliothèque perso.)
-    public function delete(int $bookId, int $userId): bool
-    {
-        $sql = "DELETE FROM books WHERE id = :bookId AND user_id = :userId";
-        $statement = $this->pdo->prepare($sql);
-        $statement->execute([
-            'bookId' => $bookId,
-            'userId' => $userId
-            ]);
-        
-        return $statement->rowCount() === 1;
-    }
-
     // Ajout d'un nouveau livre dans la bibliothèque d'un utilisateur
     public function add(Book $book): int
     {
@@ -141,5 +128,42 @@ Class BookRepository
         ]);
 
         return (int) $this->pdo->lastInsertId();
+    }
+
+    // Mise à jour d'un livre existant en bibliothèque utilisateur
+    public function update(Book $book, int $userId): bool
+    {
+        $sql = "UPDATE books 
+            SET title = :title,
+            author = :author,
+            description = :description,
+            status = :status,
+            image = :image
+            WHERE id = :id AND user_id = :user_id";
+
+        $statement = $this->pdo->prepare($sql);
+
+        return $statement->execute([
+            'title' => $book->getTitle(),
+            'author' => $book->getAuthor(),
+            'description' => $book->getDescription(),
+            'status' => $book->getStatus(),
+            'image' => $book->getImage(),
+            'id' => $book->getId(),
+            'user_id' => $userId
+        ]);
+    }
+
+    // Suppression d'un livre appartenant à l'utilisateur connecté (gestion de bibliothèque perso.)
+    public function delete(int $bookId, int $userId): bool
+    {
+        $sql = "DELETE FROM books WHERE id = :bookId AND user_id = :userId";
+        $statement = $this->pdo->prepare($sql);
+        $statement->execute([
+            'bookId' => $bookId,
+            'userId' => $userId
+            ]);
+        
+        return $statement->rowCount() === 1;
     }
 };

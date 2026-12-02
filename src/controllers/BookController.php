@@ -136,6 +136,145 @@ class BookController
         exit;
     }
 
+    // Méthode pour l'affichage du formulaire d'édition des informations d'un livre dans la bibliothèque personnelle
+    public function editBook(): void
+    {
+        // Vérification de la connexion
+        $userId = $this->requireLogin();
+
+        // Récupération et validation de l'identifiant du livre
+        $bookId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+        if ($bookId === false 
+            || $bookId === null 
+            || $bookId <= 0) {
+                http_response_code(400);
+                exit('Identifiant du livre invalide.');
+            }
+
+            // Récupération du livre
+            $bookRepository = new BookRepository();
+            $book = $bookRepository->findById($bookId);
+            if ($book === null) {
+                http_response_code(404);
+                exit('Livre introuvable');
+            }
+
+            // Vérification du propriétaire
+            if ($book->getUserId() !== $userId) {
+                http_response_code(403);
+                exit('Vous ne pouvez pas modifier ce livre');
+            }
+
+            // Affichage du formulaire
+            require __DIR__ . '/../../views/add-book.php';
+    }
+
+    // Méthode pour le traitement du formulaire en cas d'édition
+    public function updateBook(): void
+    {
+        // Vérification de la connexion
+        $userId = $this->requireLogin();
+
+        // Vérification du jeton CSRF
+        $this->verifyCsrfToken();
+
+        // Récupération et validation de l'identifiant du livre
+        $bookId = filter_input(INPUT_POST, 'book_id', FILTER_VALIDATE_INT);
+
+        if (!$bookId
+            || $bookId <= 0) {
+                http_response_code(400);
+                exit('Identifiant du livre non-valide.');
+        }
+        
+        // Récupération du livre en BDD
+        $bookRepository = new BookRepository();
+        $book = $bookRepository->findById($bookId);
+        if ($book === null) {
+            http_response_code(404);
+            exit('Livre introuvable.');
+        }
+
+        // Vérification du propriétaire
+        if ($book->getUserId() !== $userId) {
+            http_response_code(403);
+            exit('Vous ne pouvez pas modifier ce livre');
+        }
+
+        // Récupération des données du formulaire
+        $title = trim($_POST['title'] ?? '');
+        $author = trim($_POST['author'] ?? '');
+        $description = trim($_POST['description'] ?? '');
+        $status = $_POST['status'] ?? '';
+
+        // Validation des champs
+        $allowedStatuses = ['disponible', 'indisponible', 'me_contacter'];
+
+        if ($title === '' 
+            || mb_strlen($title) > 255 
+            || $author === '' 
+            || mb_strlen($author) > 150 
+            || mb_strlen($description) < 7 
+            || !in_array($status, $allowedStatuses, true)) {
+                http_response_code(400);
+                exit('Les informations du livre sont invalides.');
+        }
+
+        // Conservation de la couverture actuelle par défaut
+        $oldImage = $book->getImage();
+        $fileName = $oldImage;
+        $newImageUploaded = false;
+
+        $imageUploader = new ImageUploader();
+
+        // Vérification de la présence d'une nouvelle couverture
+        if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $fileName = $imageUploader->upload($_FILES['image'], 'books');
+                $newImageUploaded = true;
+            } catch (InvalidArgumentException $e) {
+                http_response_code(400);
+                exit($e->getMessage());
+            } catch (RuntimeException $e) {
+                error_log($e);
+                http_response_code(400);
+                exit('Impossible de traiter cette image.');
+            }
+        }
+
+        // MAJ des propriétés du livre
+        $book->setTitle($title);
+        $book->setAuthor($author);
+        $book->setDescription($description);
+        $book->setStatus($status);
+        $book->setImage($fileName);
+
+        // Enregistrement des modifications en BDD
+        try {
+            $updated = $bookRepository->update($book, $userId);
+            if (!$updated) {
+                throw new RuntimeException('Echec de la mise à jour du livre.');
+                }
+            } catch (Throwable $e) {
+            // Suppression de la nouvelle image si la BDD échoue
+            if ($newImageUploaded) {
+                $imageUploader->delete($fileName, 'books');
+            }
+            error_log($e);
+            http_response_code(500);
+            exit('Impossible de mettre à jour ce livre.');
+            }
+
+            // Suppression de l'ancienne photo du livre après succès
+            if ($newImageUploaded && !empty($oldImage) && !str_starts_with($oldImage, 'book_')) {
+                $imageUploader->delete($oldImage, 'books');
+            }
+
+            // Retour à la page de profil
+            header('Location: index.php?action=profile');
+            exit;
+    }
+
     // Méthode pour la suppression d'un livre dans la bibliothèque personnelle
     public function deleteBook(): void
     {

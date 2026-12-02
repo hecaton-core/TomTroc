@@ -144,7 +144,7 @@
                                     <?php endif; ?>
                                 </td>
                                 <td class="library-actions">
-                                    <a href="#" class="library-edit">Éditer</a>
+                                    <a href="index.php?action=editBook&id=<?=  $book->getId() ?>" class="library-edit">Éditer</a>
                                     <form action="index.php?action=deleteBook" method="POST"
                                     onsubmit="return confirm('Voulez-vous vraiment supprimer ce livre ?');">
                                         <input type="hidden" name="book_id" value="<?= (int) $book->getId() ?>">

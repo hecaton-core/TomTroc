@@ -1,1 +1,11 @@
 config/config.php
+
+# User-uploaded images
+/uploads/*
+!/uploads/.gitkeep
+!/uploads/avatars/
+!/uploads/books/
+/uploads/avatars/*
+/uploads/books/*
+!/uploads/avatars/.gitkeep
+!/uploads/books/.gitkeep

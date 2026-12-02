@@ -95,6 +95,20 @@ switch ($action) {
         $controller->storeBook();
         break;
 
+    case 'editBook':
+        $controller = new BookController();
+        $controller->editBook();
+        break;
+
+    case 'updateBook':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Méthode non-autorisée.');
+        }
+        $controller = new BookController();
+        $controller->updateBook();
+        break;
+
     case 'deleteBook':
         $controller = new BookController();
         $controller->deleteBook();
