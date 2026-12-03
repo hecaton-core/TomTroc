@@ -11,6 +11,7 @@ class Message
     private int $senderId;
     private string $content;
     private DateTime $dateCreated;
+    private bool $isRead = false;
 
     //Getter et setter de l'identifiant de la conversation :
     public function getConversationId(): int
@@ -54,5 +55,16 @@ class Message
     public function setDateCreated(string $dateCreated): void
     {
         $this->dateCreated = new DateTime($dateCreated);
+    }
+
+    //Getter et setter de l'état de lecture ("lu") :
+    public function isRead(): bool
+    {
+        return $this->isRead;
+    }
+
+    public function setIsRead(bool $isRead): void
+    {
+        $this->isRead = $isRead;
     }
 }

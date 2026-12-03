@@ -84,7 +84,17 @@ Class ConversationRepository
 
     // Méthode qui recherche ou créée une conversation entre deux utilisateurs
     public function findOrCreate(int $user1Id, int $user2Id): Conversation
-    {
+    {   
+        // Normalisation de l'ordre des participants
+        if ($user1Id === $user2Id) {
+            throw new InvalidArgumentException('Impossible de créer une conversation avec soi-même.');
+        }
+
+        [$user1Id, $user2Id] = [
+            min($user1Id, $user2Id),
+            max($user1Id, $user2Id)
+        ];
+
         // Vérification de l'existence d'une conversation antérieure
         $conversation = $this->findByUsers($user1Id, $user2Id);
         if ($conversation !== null) {
