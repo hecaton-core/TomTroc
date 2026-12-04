@@ -14,6 +14,7 @@ class MessageController
         // Récupération des conversation de l'utilisateur
         $conversationRepository = new ConversationRepository();
         $userRepository = new UserRepository();
+        $messageRepository = new MessageRepository();
 
         $conversations = $conversationRepository->findByUserId($userId);
 
@@ -23,17 +24,24 @@ class MessageController
         foreach ($conversations as $conversation) {
             //Identifiant de l'autre participant
             $otherUserId = $conversation->getOtherUserId($userId);
+
             //Récupération de son profil
             $otherUser =$userRepository->findById($otherUserId);
 
             if ($otherUser !== null) {
-                $interlocuteurs[$conversation->getId()] = $otherUser;
+                $lastMessage = $messageRepository->findLastByConversationId($conversation->getId());
+
+                $interlocuteurs[$conversation->getId()] = [
+                    'user' => $otherUser,
+                    'lastMessage' => $lastMessage
+                    ];
             }
         }
 
         // Destinataire éventuel transmis depuis une fiche de livre
         $recipient = null;
         $conversation = null;
+        $messages = [];
 
         $recipientId = filter_input(INPUT_GET, 'userId', FILTER_VALIDATE_INT);
 
@@ -54,6 +62,14 @@ class MessageController
 
             // Retrouver une conversation existante
             $conversation = $conversationRepository->findByUsers($userId, $recipientId);
+
+            if ($conversation !== null) {
+                // Récupération des messages de la conversation
+                $messages = $messageRepository->findByConversationId($conversation->getId());
+            }
+
+            // Marquer comme lus les messages reçus
+            $messageRepository->markAsRead($conversation->getId(), $userId);
         }
 
         // Affichage de la vue messagerie

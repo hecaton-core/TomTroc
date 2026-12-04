@@ -30,3 +30,4 @@ Application web de mise en relation entre particuliers pour l'échange de livres
 - Page d'erreur 404 adaptée à la charte graphique du site
 - Formulaire d'ajout/modification de livre 
 - Modification des avatars + traitement des images factorisé
+- Messagerie : envoi de messages entre utilisateurs, compteur de nouveaux messages non-lus, affichage des conversations
