@@ -28,7 +28,7 @@
                             <span><?= count($books)?> livres</span>
                         </p>
                     </div>
-                    <a href="index.php?action=messaging&userId=<?= (int) $user->getId() ?>" class="public-profile-message">
+                    <a href="index.php?action=messagerie&userId=<?= (int) $user->getId() ?>" class="public-profile-message">
                         Écrire un message
                     </a>
                 </div>
@@ -52,7 +52,7 @@
                         <?php foreach ($books as $book): ?>
                             <tr>
                                 <td>
-                                    <img class="library-book-cover" src="assets/images/<?= htmlspecialchars($book->getImage()) ?>" alt="Couverture du livre" width="70">
+                                    <img class="library-book-cover" src="uploads/books/<?= htmlspecialchars($book->getImage()) ?>" alt="Couverture du livre" width="70">
                                 </td>
                                 <td><?= htmlspecialchars($book->getTitle()) ?></td>
                                 <td><?= htmlspecialchars($book->getAuthor()) ?></td>

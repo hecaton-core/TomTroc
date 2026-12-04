@@ -34,14 +34,14 @@
         <h2 class="book-detail-owner-title">Propriétaire</h2>
         <a class="owner-badge" href="index.php?action=publicProfile&id=<?= $owner->getId() ?>">
             <div class="owner-avatar">
-                <img src="assets/images/<?= htmlspecialchars($owner->getProfilePicture() ?: 'default_avatar.png') ?>"
+                <img src="uploads/avatars/<?= htmlspecialchars($owner->getProfilePicture() ?: 'default_avatar.png') ?>"
                 alt="Photo de profil">
             </div>
             <span><?= htmlspecialchars($owner->getPseudo()) ?></span>
             
         </a>
         <a class="book-message-button"
-            href="index.php?action=messaging&userId=<?= $owner->getId() ?>">
+            href="index.php?action=messagerie&userId=<?= $owner->getId() ?>">
             Envoyer un message
         </a>
         <?php endif; ?>

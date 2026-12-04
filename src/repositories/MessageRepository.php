@@ -72,7 +72,7 @@ Class MessageRepository
     // Méthode retournant le nombre de messages non-lus d'un utilisateur (utile pour le header)
     public function countUnreadByUserId(int $userId): int
     {
-        $sql = "SELECT COUNT (*) FROM messages AS m INNER JOIN conversations AS c ON m.conversation_id = c.id 
+        $sql = "SELECT COUNT(*) FROM messages AS m INNER JOIN conversations AS c ON m.conversation_id = c.id 
             WHERE (c.user1_id = :user_id1 OR c.user2_id = :user_id2) AND m.sender_id != :sender_id AND m.is_read = 0";
         $statement = $this->pdo->prepare($sql);
 

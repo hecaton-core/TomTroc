@@ -1261,6 +1261,122 @@ body:has(.catalog) main {
 
 /* #endregion */
 
+/* #region MESSAGERIE */
+
+/* Conteneur principal */
+.messaging-main {
+    display: flex;
+    flex-direction: column;
+}
+
+.messaging-layout {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    margin-left: 150px;
+}
+
+/* Barre des contacts */
+.messaging-sidebar {
+    width: 308px;
+    flex-shrink: 0;
+    background-color: #FAF9F7;
+}
+
+.messaging-sidebar h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 400;
+    padding-left: 33px;
+    margin-top: 56px;
+}
+
+.messaging-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding-right: 105px;
+}
+
+.messaging-recipient {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 36px 42px;
+}
+
+.messaging-recipient-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.messaging-recipient h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #292929;
+    margin: 0;
+}
+
+/* Partie messagerie (droite) */
+
+.messaging-form {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: auto;
+    padding: 24px 42px 100px;
+}
+
+.messaging-form textarea {
+    flex: 1;
+    min-width: 0;
+    height: 49px;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    border: none;
+    border-radius: 6px;
+    resize: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    padding-left: 40px;
+}
+
+.messaging-form textarea::placeholder {
+    color: #A6A6A6;
+    opacity: 1;
+}
+
+.messaging-form button {
+    width: 132px;
+    height: 49px;
+    flex-shrink: 0;
+    padding: 0;
+
+    background-color: #00AC66;
+    color: white;
+    border: none;
+    border-radius: 6px;
+
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: background-color 300ms ease-out;
+}
+
+.messaging-form button:hover {
+    background-color: #006D41;
+}
+
+/* #endregion */
+
 /* #region FORMULAIRE AJOUT/EDITION LIVRE */
 
 .book-form-page {

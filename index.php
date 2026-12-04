@@ -9,6 +9,15 @@ require_once __DIR__ . '/config/autoload.php';
 // Récupération de l'action demandée en requête HTTP
 $action = $_GET['action'] ?? 'home';
 
+// Initialisation du compteur de messages non-lus, accessible aux vues
+$GLOBALS['unreadCount'] = 0;
+if (!empty($_SESSION['user_id'])) {
+    $userId = (int) $_SESSION['user_id'];
+
+$messageRepository = new MessageRepository();
+$GLOBALS['unreadCount'] = $messageRepository->countUnreadByUserId($userId);
+}
+
 //Routage vers les différentes pages
 switch ($action) {
     case 'home':
@@ -112,6 +121,20 @@ switch ($action) {
     case 'deleteBook':
         $controller = new BookController();
         $controller->deleteBook();
+        break;
+
+    case 'messagerie':
+        $controller = new MessageController();
+        $controller->index();
+        break;
+
+    case 'sendMessage':
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        exit('Méthode non-autorisée.');
+        }
+        $controller = new MessageController();
+        $controller->sendMessage();
         break;
 
     default:
